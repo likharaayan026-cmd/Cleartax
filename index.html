@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClearTax - Premium Interactive Tax Platform</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+        .app-container {
+            max-width: 440px;
+            margin: 0 auto;
+            background: #ffffff;
+            min-height: 100vh;
+            box-shadow: 0 0 24px rgba(0,0,0,0.06);
+            position: relative;
+        }
+        .view-panel {
+            display: none;
+        }
+        .view-panel.active {
+            display: block;
+        }
+        .ct-blue-btn {
+            background-color: #0066cc;
+            color: #ffffff;
+            transition: all 0.2s ease;
+        }
+        .ct-blue-btn:hover {
+            background-color: #0052a3;
+        }
+        .wizard-step.active {
+            background-color: #002244;
+            color: #ffffff;
+            border-color: #002244;
+        }
+        .sub-tab.active {
+            color: #0066cc;
+            border-bottom: 2px solid #0066cc;
+            font-weight: 600;
+        }
+        /* Sidebar transition style */
+        #sidebar-menu {
+            transition: transform 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-100">
+
+    <div class="app-container flex flex-col min-h-screen bg-white overflow-x-hidden">
+        
+        <header class="sticky top-0 z-50 bg-white border-b border-slate-100 px-4 py-3 flex items-center justify-between shadow-sm">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="showView('home')">
+                <div class="w-7 h-7 rounded bg-blue-600 flex items-center justify-center font-black text-white text-sm">c</div>
+                <div class="text-xl font-extrabold tracking-tight text-slate-900">clear<span class="text-blue-600">tax</span></div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button onclick="showView('dashboard')" class="text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg flex items-center space-x-1 border border-blue-100">
+                    <span class="material-icons text-sm">speed</span>
+                    <span>Dashboard</span>
+                </button>
+                <span class="material-icons text-slate-700 cursor-pointer p-1 rounded-full hover:bg-slate-100" onclick="toggleSidebar(true)">menu</span>
+            </div>
+        </header>
+
+        <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/40 z-50 hidden opacity-0 transition-opacity duration-300" onclick="toggleSidebar(false)"></div>
+        <div id="sidebar-menu" class="fixed top-0 right-0 h-full w-72 bg-white z-50 shadow-2xl transform translate-x-full flex flex-col">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center space-x-2">
+                    <div class="w-6 h-6 rounded bg-blue-600 flex items-center justify-center font-black text-white text-xs">c</div>
+                    <span class="font-bold text-slate-800 text-sm">ClearTax Navigation</span>
+                </div>
+                <span class="material-icons text-slate-500 cursor-pointer p-1 hover:bg-slate-200 rounded-full text-lg" onclick="toggleSidebar(false)">close</span>
+            </div>
+            <div class="flex-1 p-4 space-y-2">
+                <button onclick="handleMenuClick('home')" class="w-full text-left flex items-center space-x-3 p-3 rounded-xl hover:bg-blue-50 text-slate-700 font-medium text-xs transition-colors">
+                    <span class="material-icons text-slate-400 text-lg">home</span>
+                    <span>Portal Home Page</span>
+                </button>
+                <button onclick="handleMenuClick('dashboard')" class="w-full text-left flex items-center space-x-3 p-3 rounded-xl hover:bg-blue-50 text-slate-700 font-medium text-xs transition-colors">
+                    <span class="material-icons text-slate-400 text-lg">dashboard</span>
+                    <span>Filing Dashboard</span>
+                </button>
+                <button onclick="handleMenuClick('wizard')" class="w-full text-left flex items-center space-x-3 p-3 rounded-xl hover:bg-blue-50 text-slate-700 font-medium text-xs transition-colors">
+                    <span class="material-icons text-slate-400 text-lg">edit_document</span>
+                    <span>Edit/Continue ITR Form</span>
+                </button>
+                <button onclick="handleMenuClick('status')" class="w-full text-left flex items-center space-x-3 p-3 rounded-xl hover:bg-emerald-50 text-emerald-700 font-bold text-xs transition-colors border border-emerald-100/50 bg-emerald-50/20">
+                    <span class="material-icons text-emerald-500 text-lg">analytics</span>
+                    <span>Check Live ITR Status</span>
+                </button>
+            </div>
+            <div class="p-4 border-t border-slate-100 bg-slate-50 text-center">
+                <p class="text-[10px] text-slate-400 font-mono font-bold">PAN Connected: AKRPL8277B</p>
+            </div>
+        </div>
+
+        <div id="view-home" class="view-panel active flex-1">
+            <div class="px-5 py-8 text-center bg-gradient-to-b from-blue-50/40 via-white to-white space-y-4">
+                <div class="inline-flex items-center space-x-1.5 bg-slate-50 border border-slate-200 px-3 py-1 rounded-full text-[11px] font-semibold text-slate-600">
+                    <span>8M+ Users</span>
+                    <span class="text-amber-400">★ ★ ★ ★ ★</span>
+                    <span class="text-slate-400">4.6</span>
+                </div>
+                <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                    File ITR in minutes with <span class="text-blue-600">100% Accuracy</span>
+                </h1>
+                <p class="text-sm font-medium text-slate-600">
+                    Maximum Tax Refund, Guaranteed
+                </p>
+
+                <div class="bg-white border border-blue-100 rounded-xl p-3 shadow-sm flex items-center space-x-3 text-left max-w-sm mx-auto">
+                    <span class="material-icons text-blue-600">shield</span>
+                    <div class="text-[11px] text-slate-600 leading-tight">
+                        <span class="font-bold text-slate-800 block">CLEARTAX NOTICE PROTECT</span>
+                        Received a notice? We Handle It For Free.
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-5 grid grid-cols-1 gap-4">
+                <div class="border border-amber-100 bg-amber-50/10 rounded-2xl p-5 space-y-4 flex flex-col justify-between shadow-sm">
+                    <div class="space-y-1.5">
+                        <span class="material-icons text-amber-500 text-3xl">edit_note</span>
+                        <h3 class="text-lg font-bold text-slate-900">File your taxes</h3>
+                        <p class="text-xs text-slate-500">In simple steps without losses</p>
+                    </div>
+                    <button onclick="showView('dashboard')" class="ct-blue-btn w-full font-bold py-3 rounded-xl text-xs tracking-wide shadow-md shadow-blue-600/10">
+                        Start Filing
+                    </button>
+                </div>
+
+                <div class="border border-slate-100 bg-slate-50/20 rounded-2xl p-5 space-y-4 flex flex-col justify-between shadow-sm">
+                    <div class="space-y-1.5">
+                        <span class="material-icons text-blue-500 text-3xl">person_pin</span>
+                        <h3 class="text-lg font-bold text-slate-900">Expert files for you</h3>
+                        <p class="text-xs text-slate-500">ITR filed in 24hrs</p>
+                    </div>
+                    <button onclick="showView('wizard')" class="w-full bg-white border border-blue-600 text-blue-600 hover:bg-blue-50 font-bold py-3 rounded-xl text-xs tracking-wide">
+                        View / Edit Saved Details
+                    </button>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-100 mt-6 p-5 bg-slate-50/50 grid grid-cols-2 gap-4 text-center">
+                <div>
+                    <p class="text-lg font-extrabold text-slate-900">₹ 5346 Cr+</p>
+                    <p class="text-[11px] text-slate-500 font-medium">Lifetime ITR Refund Delivered</p>
+                </div>
+                <div>
+                    <p class="text-lg font-extrabold text-slate-900">8 M+</p>
+                    <p class="text-[11px] text-slate-500 font-medium">Users Trust Us</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-dashboard" class="view-panel flex-1 bg-slate-50/60 p-4 space-y-4">
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-5 shadow-sm">
+                <div class="flex justify-between items-start border-b border-slate-100 pb-3">
+                    <div>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider font-mono">PAN: AKRPL8277B</p>
+                        <h4 class="text-xs font-bold text-slate-800 mt-0.5">Filing Status: <span class="text-blue-600">AY 2026 - 2027</span></h4>
+                    </div>
+                    <span class="material-icons text-blue-500 text-2xl">desktop_windows</span>
+                </div>
+
+                <div class="space-y-1">
+                    <p class="text-sm font-semibold text-slate-500">Welcome Back Rahul LIKHAR,</p>
+                    <h2 class="text-xl font-extrabold text-slate-900 leading-tight">File your IT return in simple quick steps</h2>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 py-2 text-center text-[11px] font-bold text-slate-600 relative">
+                    <div class="space-y-2 cursor-pointer" onclick="switchWizardSegment('personal'); showView('wizard');">
+                        <div class="w-5 h-5 rounded-full bg-amber-500 border-4 border-amber-100 mx-auto flex items-center justify-center text-[8px] text-white">1</div>
+                        <p class="leading-tight text-blue-600 underline">Edit Profile</p>
+                    </div>
+                    <div class="space-y-2 cursor-pointer" onclick="switchWizardSegment('income'); showView('wizard');">
+                        <div class="w-5 h-5 rounded-full bg-amber-500 border-4 border-amber-100 mx-auto flex items-center justify-center text-[8px] text-white">2</div>
+                        <p class="leading-tight text-blue-600 underline">Add Income</p>
+                    </div>
+                    <div class="space-y-2 cursor-pointer" onclick="switchWizardSegment('summary'); showView('wizard');">
+                        <div class="w-5 h-5 rounded-full bg-slate-300 mx-auto flex items-center justify-center text-[8px] text-slate-600">3</div>
+                        <p class="leading-tight">Verify & File</p>
+                    </div>
+                </div>
+
+                <button onclick="showView('wizard')" class="ct-blue-btn w-full font-bold py-3.5 rounded-xl text-xs tracking-wide shadow-md">
+                    Continue Filing Form
+                </button>
+            </div>
+        </div>
+
+        <div id="view-wizard" class="view-panel flex-1 flex flex-col">
+            <div class="grid grid-cols-4 gap-1 bg-slate-50 p-2 border-b border-slate-200 text-center text-[10px] font-bold text-slate-500">
+                <div id="wiz-1" class="wizard-step active border py-1.5 rounded-md cursor-pointer" onclick="switchWizardSegment('personal')">Personal</div>
+                <div id="wiz-2" class="wizard-step border bg-white py-1.5 rounded-md cursor-pointer" onclick="switchWizardSegment('income')">Income</div>
+                <div id="wiz-3" class="wizard-step border bg-white py-1.5 rounded-md cursor-pointer" onclick="switchWizardSegment('bank')">Bank Info</div>
+                <div id="wiz-4" class="wizard-step border bg-white py-1.5 rounded-md cursor-pointer" onclick="switchWizardSegment('summary')">Summary</div>
+            </div>
+
+            <div id="sub-tabs-bar" class="flex border-b border-slate-100 bg-white px-4 text-xs text-slate-500 font-medium space-x-6 py-2.5">
+                <span id="tab-p1" class="sub-tab active cursor-pointer" onclick="switchWizardSegment('personal')">Personal Info</span>
+                <span id="tab-p3" class="sub-tab cursor-pointer" onclick="switchWizardSegment('bank')">Bank Details</span>
+            </div>
+
+            <div class="p-4 flex-1 overflow-y-auto">
+                
+                <div id="panel-personal" class="space-y-4">
+                    <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-4">
+                        <div class="flex justify-between items-center border-b pb-2">
+                            <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center">
+                                <span class="material-icons text-base mr-1.5 text-blue-600">badge</span> Identity Parameters
+                            </h4>
+                            <span class="text-[10px] text-blue-600 font-bold bg-blue-50 px-2 py-0.5 rounded">Editable Field</span>
+                        </div>
+                        <div class="space-y-3 text-xs">
+                            <div>
+                                <label class="text-slate-500 font-medium block mb-1">First Name</label>
+                                <input type="text" id="inp-first-name" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2.5 font-semibold text-slate-800 focus:border-blue-600 focus:outline-none" value="Rahul">
+                            </div>
+                            <div>
+                                <label class="text-slate-500 font-medium block mb-1">Last Name</label>
+                                <input type="text" id="inp-last-name" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2.5 font-semibold text-slate-800 focus:border-blue-600 focus:outline-none" value="LIKHAR">
+                            </div>
+                            <div>
+                                <label class="text-slate-500 font-medium block mb-1">Date of Birth *</label>
+                                <input type="text" id="inp-dob" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2.5 font-semibold text-slate-800 focus:border-blue-600 focus:outline-none" value="06/07/1993">
+                            </div>
+                            <div>
+                                <label class="text-slate-500 font-medium block mb-1">Father's Name *</label>
+                                <input type="text" id="inp-father-name" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2.5 font-semibold text-slate-800 focus:border-blue-600 focus:outline-none" value="Ashok Kumar Likhar">
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="switchWizardSegment('income')" class="ct-blue-btn w-full font-bold py-3 rounded-xl text-xs tracking-wide">Save & Continue</button>
+                </div>
+
+                <div id="panel-bank" class="space-y-4 hidden">
+                    <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-4">
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-900">Domestic Bank Account Details</h4>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Primary validation bank connected directly via account data protocol sync.</p>
+                        </div>
+                        
+                        <div class="border border-blue-100 bg-blue-50/20 p-4 rounded-xl flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 rounded-full bg-white font-bold text-slate-700 flex items-center justify-center border border-slate-200 text-sm">S</div>
+                                <div>
+                                    <p class="text-xs font-bold text-slate-900">STATE BANK OF INDIA</p>
+                                    <p class="text-[11px] text-slate-500 font-mono mt-0.5">A/c No. - 42082074214</p>
+                                    <span class="inline-block text-[9px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded mt-1.5">Primary Account</span>
+                                </div>
+                            </div>
+                            <span class="material-icons text-slate-400">check_circle</span>
+                        </div>
+                    </div>
+                    <button onclick="switchWizardSegment('income')" class="ct-blue-btn w-full font-bold py-3 rounded-xl text-xs tracking-wide">Continue to Income</button>
+                </div>
+
+                <div id="panel-income" class="space-y-4 hidden">
+                    <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-4">
+                        <div class="border-b border-slate-100 pb-3">
+                            <h4 class="text-sm font-bold text-slate-900 flex items-center"><span class="material-icons text-base mr-1.5 text-blue-600">payments</span> Schedule VDA Asset Profit</h4>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Declared virtual digital investment parameters</p>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-500 block mb-1">Total Consideration Consideration Received (₹)</label>
+                                <input type="text" class="w-full bg-slate-50 border border-slate-200 font-mono font-bold text-sm px-3 py-2 rounded-lg text-slate-800" value="26,79,423" readonly>
+                            </div>
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-500 block mb-1">Cost of Acquisition / Investment Value (₹)</label>
+                                <input type="number" id="inp-crypto-cost" class="w-full bg-white border border-slate-300 font-mono text-sm px-3 py-2 rounded-lg text-slate-800 font-bold focus:border-blue-600 focus:outline-none" value="125000">
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="switchWizardSegment('summary')" class="ct-blue-btn w-full font-bold py-3 rounded-xl text-xs tracking-wide">Calculate Final Settlement</button>
+                </div>
+
+                <div id="panel-summary" class="space-y-4 hidden">
+                    <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-6 text-center text-white space-y-2 shadow-lg">
+                        <p class="text-xs uppercase font-bold tracking-widest text-blue-200">System Parameter Calculation Complete</p>
+                        <h2 class="text-2xl font-black">
+                            Tax Refund Claim: ₹ 26,79,423
+                        </h2>
+                        <p class="text-[11px] text-blue-100/80">Full systemic transaction tax back recovery route active.</p>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-3.5 text-xs font-medium text-slate-600">
+                        <div class="flex justify-between border-b border-slate-100 pb-2">
+                            <span>Assessed User</span>
+                            <span id="lbl-summary-name" class="font-bold text-slate-900">Rahul LIKHAR</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-100 pb-2">
+                            <span>VDA Total Turnover</span>
+                            <span class="font-bold text-slate-900">₹ 26,79,423</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-100 pb-2">
+                            <span>Pre-paid Systemic TDS Credits</span>
+                            <span class="font-bold text-emerald-600">₹ 26,79,423</span>
+                        </div>
+                        <div class="flex justify-between pt-1 text-sm font-bold text-slate-900">
+                            <span class="text-emerald-600">Net Refund Due</span>
+                            <span class="text-emerald-600">₹ 26,79,423</span>
+                        </div>
+                    </div>
+
+                    <button onclick="triggerFinalProcessing()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-xs uppercase tracking-wider shadow-md">
+                        Transmit Form & Transmit Return
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="view-status" class="view-panel flex-1 p-5 space-y-4 bg-slate-50/50">
+            <div class="border border-slate-200 bg-white p-6 rounded-2xl text-center space-y-4 shadow-sm">
+                <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto animate-pulse">
+                    <span class="material-icons text-2xl">analytics</span>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="text-base font-bold text-slate-900">ITR Verification Live Track</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Aapka application under verification state mein locked hai. Live update neeche tracking line par sync ho raha hai.
+                    </p>
+                </div>
+                
+                <div class="pt-4 border-t border-slate-100 text-left space-y-4 text-xs">
+                    <div class="flex items-start space-x-3 text-emerald-600">
+                        <span class="material-icons text-sm mt-0.5">check_circle</span>
+                        <div>
+                            <p class="font-bold">Step 1: ITR Transmitted successfully</p>
+                            <p class="text-[10px] text-slate-400 font-normal">Data stream captured into verification central node gateway.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3 text-blue-600">
+                        <span class="material-icons text-sm mt-0.5 animate-spin">sync</span>
+                        <div>
+                            <p class="font-bold">Step 2: Under Verification (Active Queue)</p>
+                            <p class="text-[10px] text-slate-500 font-normal">System parameters validating standard legal guidelines. Wait window: T+2 Days.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3 text-slate-300">
+                        <span class="material-icons text-sm mt-0.5">radio_button_unchecked</span>
+                        <div>
+                            <p class="font-bold">Step 3: Refund Processing Complete</p>
+                            <p class="text-[10px] text-slate-300 font-normal">Bank allocation settlement parameters credit confirmation stage.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button onclick="showView('home')" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-xs">
+                Back to Home Dashboard
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Core view management state router
+        function showView(viewId) {
+            document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById(`view-${viewId}`).classList.add('active');
+            
+            // Sync dynamic variable transfers when moving between segments
+            if(viewId === 'wizard') {
+                switchWizardSegment('personal');
+            }
+        }
+
+        // Toggle Right Side Premium Drawer Menu
+        function toggleSidebar(open) {
+            const sidebar = document.getElementById('sidebar-menu');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            
+            if (open) {
+                backdrop.classList.remove('hidden');
+                setTimeout(() => backdrop.classList.add('opacity-100'), 10);
+                sidebar.classList.remove('translate-x-full');
+            } else {
+                backdrop.classList.remove('opacity-100');
+                setTimeout(() => backdrop.classList.add('hidden'), 300);
+                sidebar.classList.add('translate-x-full');
+            }
+        }
+
+        // Handle menu options clicks seamlessly
+        function handleMenuClick(targetView) {
+            toggleSidebar(false); // Close menu first
+            setTimeout(() => {
+                showView(targetView);
+            }, 150);
+        }
+
+        // Seamless Internal Wizard Content Router without destroying variables data
+        function switchWizardSegment(segmentId) {
+            // Hide all wizard panels instantly
+            document.getElementById('panel-personal').classList.add('hidden');
+            document.getElementById('panel-bank').classList.add('hidden');
+            document.getElementById('panel-income').classList.add('hidden');
+            document.getElementById('panel-summary').classList.add('hidden');
+            
+            // Reset state parameters look on indicator pills
+            document.querySelectorAll('.wizard-step').forEach(w => w.className = "wizard-step border bg-white py-1.5 rounded-md cursor-pointer");
+            document.getElementById('sub-tabs-bar').classList.add('hidden');
+
+            // Map and activate targets
+            if (segmentId === 'personal') {
+                document.getElementById('sub-tabs-bar').classList.remove('hidden');
+                document.getElementById('tab-p1').className = "sub-tab active cursor-pointer";
+                document.getElementById('tab-p3').className = "sub-tab cursor-pointer";
+                document.getElementById('wiz-1').className = "wizard-step active border py-1.5 rounded-md cursor-pointer";
+                document.getElementById('panel-personal').classList.remove('hidden');
+            } else if (segmentId === 'bank') {
+                document.getElementById('sub-tabs-bar').classList.remove('hidden');
+                document.getElementById('tab-p1').className = "sub-tab cursor-pointer";
+                document.getElementById('tab-p3').className = "sub-tab active cursor-pointer";
+                document.getElementById('wiz-3').className = "wizard-step active border py-1.5 rounded-md cursor-pointer";
+                document.getElementById('panel-bank').classList.remove('hidden');
+            } else if (segmentId === 'income') {
+                document.getElementById('wiz-2').className = "wizard-step active border py-1.5 rounded-md cursor-pointer";
+                document.getElementById('panel-income').classList.remove('hidden');
+            } else if (segmentId === 'summary') {
+                // Dynamically sync names from inputs to summary before compilation
+                const fName = document.getElementById('inp-first-name').value;
+                const lName = document.getElementById('inp-last-name').value;
+                document.getElementById('lbl-summary-name').innerText = fName + " " + lName;
+
+                document.getElementById('wiz-4').className = "wizard-step active border py-1.5 rounded-md cursor-pointer";
+                document.getElementById('panel-summary').classList.remove('hidden');
+            }
+        }
+
+        // Trigger secure transmission simulation response
+        function triggerFinalProcessing() {
+            alert("ITR successfully logged under system tracking. Redirecting to live tracking console node.");
+            showView('status');
+        }
+    </script>
+</body>
+</html>
